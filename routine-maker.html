@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Routine Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --border: rgba(0,0,0,0.1);
+  --text: #1a1916;
+  --text2: #6b6860;
+  --text3: #9b9890;
+  --accent: #5c4ef0;
+  --accent-light: #ede9ff;
+  --accent-text: #3a2fc2;
+  --success: #1a7a50;
+  --success-bg: #e6f5ee;
+  --danger: #b83030;
+  --danger-bg: #fbeaea;
+  --warn: #9a6200;
+  --warn-bg: #fff3d6;
+  --radius: 10px;
+}
+[data-theme="dark"] {
+  --bg: #14131a;
+  --surface: #1e1d26;
+  --surface2: #26242f;
+  --border: rgba(255,255,255,0.08);
+  --text: #f0eef9;
+  --text2: #9e9baf;
+  --text3: #5f5d70;
+  --accent: #7c6ff5;
+  --accent-light: #2a2560;
+  --accent-text: #b0a8ff;
+  --success: #3dcb86;
+  --success-bg: #0e2e1f;
+  --danger: #f07070;
+  --danger-bg: #2a1010;
+  --warn: #f5c060;
+  --warn-bg: #2a1f00;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); color: var(--text); font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; transition: background 0.2s, color 0.2s; }
+body { min-height: 100vh; background: var(--bg); }
+#app { padding: 1.25rem 1.5rem; max-width: 960px; margin: 0 auto; }
+
+/* ── Top bar ── */
+.top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; gap: 12px; flex-wrap: wrap; }
+.logo { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); user-select: none; }
+.logo span { color: var(--accent); }
+.top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.month-nav { display: flex; align-items: center; gap: 6px; }
+.month-nav button { background: var(--surface); border: 0.5px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 15px; transition: background 0.15s; line-height: 1; }
+.month-nav button:hover { background: var(--surface2); }
+.month-label { font-size: 15px; font-weight: 600; min-width: 136px; text-align: center; color: var(--text); }
+
+.icon-btn { background: var(--surface); border: 0.5px solid var(--border); color: var(--text2); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 6px; transition: background 0.15s; font-family: inherit; }
+.icon-btn:hover { background: var(--surface2); color: var(--text); }
+
+/* ── Stats ── */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+.stat-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.stat-val { font-size: 24px; font-weight: 700; color: var(--text); }
+.stat-val.green { color: var(--success); }
+.stat-val.purple { color: var(--accent); }
+.progress-bar-wrap { height: 4px; background: var(--surface2); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+.progress-bar-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+
+/* ── Layout ── */
+.panel-row { display: grid; grid-template-columns: 270px 1fr; gap: 14px; }
+@media (max-width: 640px) { .panel-row { grid-template-columns: 1fr; } }
+.panel { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1rem 1.1rem; }
+.panel-title { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+
+/* ── Task library ── */
+.tags-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+.tag-filter { font-size: 11px; padding: 3px 10px; border-radius: 20px; cursor: pointer; border: 0.5px solid var(--border); background: var(--surface2); color: var(--text2); font-weight: 500; transition: all 0.15s; user-select: none; }
+.tag-filter.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.task-list { display: flex; flex-direction: column; gap: 5px; max-height: 400px; overflow-y: auto; padding-right: 2px; }
+.task-list::-webkit-scrollbar { width: 4px; } .task-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.task-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 0.5px solid var(--border); background: var(--surface2); cursor: default; transition: border-color 0.15s; }
+.task-item:hover { border-color: var(--accent); }
+.task-color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.task-name-col { flex: 1; min-width: 0; }
+.task-name { font-size: 13px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-cat-label { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.task-actions button { background: none; border: none; cursor: pointer; color: var(--text3); padding: 3px 5px; border-radius: 4px; font-size: 14px; transition: color 0.1s, background 0.1s; line-height: 1; }
+.task-actions button:hover { color: var(--text); background: var(--bg); }
+
+.add-task-btn { margin-top: 10px; width: 100%; background: var(--accent-light); border: 0.5px dashed var(--accent); color: var(--accent-text); border-radius: 8px; padding: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.15s; font-family: inherit; }
+.add-task-btn:hover { background: var(--accent); color: #fff; border-style: solid; }
+
+.empty-hint { font-size: 12px; color: var(--text3); font-style: italic; padding: 8px 0; }
+
+/* ── Calendar ── */
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.cal-header { font-size: 11px; font-weight: 700; color: var(--text3); text-align: center; padding: 4px 0 7px; text-transform: uppercase; letter-spacing: 0.3px; }
+.cal-day { min-height: 64px; border-radius: 8px; border: 0.5px solid var(--border); background: var(--surface2); padding: 5px 5px 4px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.cal-day:hover { border-color: var(--accent); }
+.cal-day.today { border-color: var(--accent); background: var(--accent-light); }
+.cal-day.empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
+.cal-day.selected { background: var(--accent-light); border-color: var(--accent); }
+.day-num { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 3px; }
+.cal-day.today .day-num { color: var(--accent-text); font-weight: 700; }
+.day-dots { display: flex; flex-wrap: wrap; gap: 2px; }
+.day-dot { width: 7px; height: 7px; border-radius: 50%; transition: opacity 0.2s; }
+.day-more { font-size: 9px; color: var(--text3); line-height: 7px; }
+
+/* ── Selected day panel ── */
+.selected-day-panel { margin-top: 12px; padding: 10px 13px; background: var(--surface2); border-radius: 9px; border: 0.5px solid var(--border); }
+.selected-day-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.selected-day-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.selected-day-count { font-size: 11px; color: var(--text3); }
+.day-task-row { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-bottom: 0.5px solid var(--border); }
+.day-task-row:last-child { border-bottom: none; }
+.day-task-cb { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+.dot-small { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.day-task-text { flex: 1; min-width: 0; }
+.day-task-name { font-size: 13px; color: var(--text); line-height: 1.3; }
+.day-task-name.done { text-decoration: line-through; color: var(--text3); }
+.day-task-notes { font-size: 11px; color: var(--text3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.priority-badge { font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 700; flex-shrink: 0; }
+.p-high { background: var(--danger-bg); color: var(--danger); }
+.p-med  { background: var(--warn-bg);   color: var(--warn);   }
+.p-low  { background: var(--success-bg);color: var(--success);}
+
+/* ── Modal ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 1rem; }
+.modal { background: var(--surface); border-radius: 14px; padding: 1.5rem; width: 360px; max-width: 100%; border: 0.5px solid var(--border); }
+.modal h3 { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 1.1rem; }
+.field { margin-bottom: 13px; }
+.field label { font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 5px; }
+.field input, .field select, .field textarea {
+  width: 100%; border: 0.5px solid var(--border); border-radius: 8px; padding: 8px 10px;
+  font-size: 13px; background: var(--surface2); color: var(--text); font-family: inherit;
+  transition: outline 0.1s; outline: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.field textarea { resize: vertical; min-height: 58px; }
+.field select option { background: var(--surface); }
+.color-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 2px; }
+.color-swatch { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.1s, border-color 0.1s; }
+.color-swatch.active { border-color: var(--text); transform: scale(1.18); }
+.days-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.day-cb-label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); cursor: pointer; user-select: none; }
+.day-cb-label input { accent-color: var(--accent); }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.1rem; flex-wrap: wrap; }
+.btn { padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 0.5px solid var(--border); font-family: inherit; transition: all 0.15s; }
+.btn-ghost   { background: var(--surface2); color: var(--text2); }
+.btn-ghost:hover { color: var(--text); background: var(--bg); }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { opacity: 0.88; }
+.btn-danger  { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+
+/* ── Toast ── */
+.toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; opacity: 0; transition: opacity 0.25s, transform 0.25s; pointer-events: none; z-index: 300; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Scrollbar global ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top-bar">
+    <div class="logo">routine<span>.</span></div>
+    <div class="top-right">
+      <div class="month-nav">
+        <button id="prevMonth" title="Previous month">&#8249;</button>
+        <span class="month-label" id="monthLabel"></span>
+        <button id="nextMonth" title="Next month">&#8250;</button>
+      </div>
+      <button class="icon-btn" id="exportBtn" title="Export data as JSON">&#8595; Export</button>
+      <button class="icon-btn" id="importBtn" title="Import data from JSON">&#8593; Import</button>
+      <input type="file" id="importFile" accept=".json" style="display:none">
+      <button class="icon-btn" id="darkToggle">&#9790; Dark</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total tasks</div>
+      <div class="stat-val purple" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Completed today</div>
+      <div class="stat-val green" id="statDone">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Month progress</div>
+      <div class="stat-val" id="statDays">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Completion rate</div>
+      <div class="stat-val" id="statPct">0%</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="panel-row">
+    <!-- Left: Task Library -->
+    <div class="panel">
+      <div class="panel-title">Task library</div>
+      <div class="tags-row" id="catFilters"></div>
+      <div class="task-list" id="taskList"></div>
+      <button class="add-task-btn" id="addTaskBtn">+ Add new task</button>
+    </div>
+
+    <!-- Right: Calendar -->
+    <div class="panel">
+      <div class="panel-title">Calendar</div>
+      <div class="calendar-grid" id="calGrid"></div>
+      <div id="selectedDayPanel" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">Add task</h3>
+    <div class="field">
+      <label for="fName">Task name *</label>
+      <input id="fName" placeholder="e.g. Morning jog" maxlength="80">
+    </div>
+    <div class="field">
+      <label for="fCat">Category</label>
+      <input id="fCat" placeholder="e.g. Health, Study, Work..." maxlength="40" list="catSuggestions">
+      <datalist id="catSuggestions"></datalist>
+    </div>
+    <div class="field">
+      <label for="fNotes">Notes</label>
+      <textarea id="fNotes" placeholder="Optional details, links, reminders..." maxlength="300"></textarea>
+    </div>
+    <div class="field">
+      <label for="fPriority">Priority</label>
+      <select id="fPriority">
+        <option value="low">&#9679; Low</option>
+        <option value="med" selected>&#9679; Medium</option>
+        <option value="high">&#9679; High</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Color</label>
+      <div class="color-row" id="colorRow"></div>
+    </div>
+    <div class="field">
+      <label>Repeat on days</label>
+      <div class="days-grid" id="daysCheck"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelModal">Cancel</button>
+      <button class="btn btn-danger" id="deleteModal" style="display:none">Delete</button>
+      <button class="btn btn-primary" id="saveModal">Save task</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Constants ──────────────────────────────────────────────────────────────
+const COLORS = ['#7c6ff5','#e85b6a','#2db37a','#f59e0b','#3b9eff','#f06040','#9c59d1','#10b981','#e84393','#64748b','#ef4444','#06b6d4'];
+const DAY_NAMES  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const STORAGE_KEY = 'routineMaker_v1';
+
+// ── State ──────────────────────────────────────────────────────────────────
+const now = new Date();
+let state = {
+  dark: false,
+  year: now.getFullYear(),
+  month: now.getMonth(),
+  tasks: [
+    {id:1, name:'Morning workout',  cat:'Health',   notes:'30 min cardio or yoga', priority:'high', color:'#2db37a', days:[1,3,5]},
+    {id:2, name:'Read 20 pages',    cat:'Study',    notes:'Any book counts',        priority:'med',  color:'#7c6ff5', days:[0,1,2,3,4,5,6]},
+    {id:3, name:'Meditation',       cat:'Wellness', notes:'10 minutes, eyes closed',priority:'low',  color:'#3b9eff', days:[0,1,2,3,4,5,6]},
+    {id:4, name:'Review study notes',cat:'Study',   notes:'',                       priority:'high', color:'#9c59d1', days:[1,2,3,4,5]},
+    {id:5, name:'Evening walk',     cat:'Health',   notes:'20 min neighborhood walk',priority:'low', color:'#f59e0b', days:[0,2,4,6]},
+  ],
+  completions: {},
+  selectedDay: null,
+  catFilter: 'All',
+  editingId: null,
+  selectedColor: COLORS[0],
+  selectedDays: []
+};
+
+// ── Persistence ────────────────────────────────────────────────────────────
+function saveToStorage() {
+  try {
+    const data = { tasks: state.tasks, completions: state.completions, dark: state.dark };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch(e) { console.warn('Save failed', e); }
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data.tasks)       state.tasks       = data.tasks;
+    if (data.completions) state.completions = data.completions;
+    if (data.dark !== undefined) state.dark = data.dark;
+  } catch(e) { console.warn('Load failed', e); }
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function ck(y, m, d, tid) { return `${y}-${m}-${d}-${tid}`; }
+function todayNums() { const n = new Date(); return {y:n.getFullYear(), m:n.getMonth(), d:n.getDate()}; }
+function tasksForDow(dow) { return state.tasks.filter(t => t.days.includes(dow)); }
+function allCats() { return ['All', ...new Set(state.tasks.map(t=>t.cat).filter(Boolean).sort())]; }
+function daysInMonth(y, m) { return new Date(y, m+1, 0).getDate(); }
+function firstDow(y, m) { return new Date(y, m, 1).getDay(); }
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────
+function renderStats() {
+  const today = todayNums();
+  const dim = daysInMonth(state.year, state.month);
+  let total = 0, done = 0;
+  for (let d = 1; d <= dim; d++) {
+    const dow = new Date(state.year, state.month, d).getDay();
+    const tasks = tasksForDow(dow);
+    total += tasks.length;
+    tasks.forEach(t => { if (state.completions[ck(state.year, state.month, d, t.id)]) done++; });
+  }
+  // today completions
+  const todayDow = new Date(today.y, today.m, today.d).getDay();
+  const todayTasks = (today.y === state.year && today.m === state.month) ? tasksForDow(todayDow) : [];
+  const todayDone = todayTasks.filter(t => state.completions[ck(today.y, today.m, today.d, t.id)]).length;
+
+  document.getElementById('statTotal').textContent = state.tasks.length;
+  document.getElementById('statDone').textContent  = `${todayDone}/${todayTasks.length}`;
+  document.getElementById('statDays').textContent  = dim + ' days';
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('statPct').textContent = pct + '%';
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ── Category Filters ───────────────────────────────────────────────────────
+function renderCatFilters() {
+  const el = document.getElementById('catFilters');
+  el.innerHTML = '';
+  allCats().forEach(cat => {
+    const b = document.createElement('div');
+    b.className = 'tag-filter' + (state.catFilter === cat ? ' active' : '');
+    b.textContent = cat;
+    b.onclick = () => { state.catFilter = cat; renderTaskList(); renderCatFilters(); };
+    el.appendChild(b);
+  });
+}
+
+// ── Task List ──────────────────────────────────────────────────────────────
+function renderTaskList() {
+  const el = document.getElementById('taskList');
+  el.innerHTML = '';
+  const visible = state.tasks.filter(t => state.catFilter === 'All' || t.cat === state.catFilter);
+  if (!visible.length) {
+    el.innerHTML = '<div class="empty-hint">No tasks here yet — add one below!</div>';
+    return;
+  }
+  visible.forEach(task => {
+    const div = document.createElement('div');
+    div.className = 'task-item';
+    const daysLabel = task.days.length === 7 ? 'Every day' : task.days.map(i => DAY_NAMES[i]).join(', ');
+    div.innerHTML = `
+      <div class="task-color-dot" style="background:${task.color}"></div>
+      <div class="task-name-col">
+        <div class="task-name">${escHtml(task.name)}</div>
+        <div class="task-cat-label">${escHtml(task.cat||'')}${task.cat&&daysLabel?' · ':''}${daysLabel}</div>
+      </div>
+      <div class="task-actions">
+        <button title="Edit task" onclick="openEdit(${task.id})">&#9998;</button>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+// ── Calendar ───────────────────────────────────────────────────────────────
+function renderCalendar() {
+  const el = document.getElementById('calGrid');
+  el.innerHTML = '';
+  document.getElementById('monthLabel').textContent = MONTH_NAMES[state.month] + ' ' + state.year;
+  const today = todayNums();
+  const dim = daysInMonth(state.year, state.month);
+  const fd  = firstDow(state.year, state.month);
+
+  DAY_NAMES.forEach(d => {
+    const h = document.createElement('div');
+    h.className = 'cal-header';
+    h.textContent = d;
+    el.appendChild(h);
+  });
+
+  for (let i = 0; i < fd; i++) {
+    const e = document.createElement('div');
+    e.className = 'cal-day empty';
+    el.appendChild(e);
+  }
+
+  for (let d = 1; d <= dim; d++) {
+    const dow = new Date(state.year, state.month, d).getDay();
+    const tasks = tasksForDow(dow);
+    const isToday = today.y === state.year && today.m === state.month && today.d === d;
+    const isSel   = state.selectedDay === d;
+    const cell = document.createElement('div');
+    cell.className = 'cal-day' + (isToday ? ' today' : '') + (isSel ? ' selected' : '');
+
+    let dotsHtml = '<div class="day-dots">';
+    tasks.slice(0, 6).forEach(t => {
+      const done = state.completions[ck(state.year, state.month, d, t.id)];
+      dotsHtml += `<div class="day-dot" style="background:${t.color};opacity:${done ? 1 : 0.3}" title="${escHtml(t.name)}"></div>`;
+    });
+    if (tasks.length > 6) dotsHtml += `<span class="day-more">+${tasks.length - 6}</span>`;
+    dotsHtml += '</div>';
+
+    cell.innerHTML = `<div class="day-num">${d}</div>${dotsHtml}`;
+    cell.onclick = () => selectDay(d);
+    el.appendChild(cell);
+  }
+}
+
+// ── Selected Day ───────────────────────────────────────────────────────────
+function selectDay(d) {
+  state.selectedDay = (state.selectedDay === d) ? null : d;
+  renderCalendar();
+  renderSelectedDay();
+}
+
+function renderSelectedDay() {
+  const panel = document.getElementById('selectedDayPanel');
+  if (!state.selectedDay) { panel.style.display = 'none'; return; }
+  const d = state.selectedDay;
+  const dow = new Date(state.year, state.month, d).getDay();
+  const tasks = tasksForDow(dow);
+  const done  = tasks.filter(t => state.completions[ck(state.year, state.month, d, t.id)]).length;
+  const dateStr = `${DAY_NAMES[dow]}, ${MONTH_NAMES[state.month]} ${d}, ${state.year}`;
+
+  let html = `<div class="selected-day-panel">
+    <div class="selected-day-header">
+      <div class="selected-day-title">${dateStr}</div>
+      <div class="selected-day-count">${done}/${tasks.length} done</div>
+    </div>`;
+
+  if (!tasks.length) {
+    html += '<div class="empty-hint">No tasks scheduled for this day.</div>';
+  } else {
+    tasks.forEach(t => {
+      const k    = ck(state.year, state.month, d, t.id);
+      const isDone = !!state.completions[k];
+      const pb = t.priority === 'high' ? 'p-high' : t.priority === 'med' ? 'p-med' : 'p-low';
+      const pl = t.priority === 'high' ? 'High'   : t.priority === 'med' ? 'Med'   : 'Low';
+      html += `<div class="day-task-row">
+        <input type="checkbox" class="day-task-cb" ${isDone ? 'checked' : ''}
+          onchange="toggleTask('${k}', this.checked)" aria-label="${escHtml(t.name)}">
+        <div class="dot-small" style="background:${t.color}"></div>
+        <div class="day-task-text">
+          <div class="day-task-name${isDone ? ' done' : ''}">${escHtml(t.name)}</div>
+          ${t.notes ? `<div class="day-task-notes">${escHtml(t.notes)}</div>` : ''}
+        </div>
+        <span class="priority-badge ${pb}">${pl}</span>
+      </div>`;
+    });
+  }
+  html += '</div>';
+  panel.innerHTML = html;
+  panel.style.display = '';
+}
+
+function toggleTask(k, val) {
+  state.completions[k] = val;
+  saveToStorage();
+  renderStats();
+  renderCalendar();
+  renderSelectedDay();
+}
+window.toggleTask = toggleTask;
+
+// ── Modal ──────────────────────────────────────────────────────────────────
+function openAdd() {
+  state.editingId    = null;
+  state.selectedColor = COLORS[0];
+  state.selectedDays  = [];
+  document.getElementById('modalTitle').textContent = 'Add task';
+  document.getElementById('fName').value    = '';
+  document.getElementById('fCat').value     = '';
+  document.getElementById('fNotes').value   = '';
+  document.getElementById('fPriority').value = 'med';
+  document.getElementById('deleteModal').style.display = 'none';
+  updateCatDatalist();
+  renderColorPicker();
+  renderDaysCheck();
+  document.getElementById('modalOverlay').style.display = 'flex';
+  setTimeout(() => document.getElementById('fName').focus(), 50);
+}
+
+function openEdit(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  state.editingId     = id;
+  state.selectedColor = t.color || COLORS[0];
+  state.selectedDays  = [...(t.days || [])];
+  document.getElementById('modalTitle').textContent = 'Edit task';
+  document.getElementById('fName').value    = t.name;
+  document.getElementById('fCat').value     = t.cat || '';
+  document.getElementById('fNotes').value   = t.notes || '';
+  document.getElementById('fPriority').value = t.priority || 'med';
+  document.getElementById('deleteModal').style.display = '';
+  updateCatDatalist();
+  renderColorPicker();
+  renderDaysCheck();
+  document.getElementById('modalOverlay').style.display = 'flex';
+  setTimeout(() => document.getElementById('fName').focus(), 50);
+}
+window.openEdit = openEdit;
+
+function updateCatDatalist() {
+  const dl = document.getElementById('catSuggestions');
+  dl.innerHTML = '';
+  new Set(state.tasks.map(t => t.cat).filter(Boolean)).forEach(c => {
+    const o = document.createElement('option'); o.value = c; dl.appendChild(o);
+  });
+}
+
+function renderColorPicker() {
+  const row = document.getElementById('colorRow');
+  row.innerHTML = '';
+  COLORS.forEach(c => {
+    const s = document.createElement('div');
+    s.className = 'color-swatch' + (state.selectedColor === c ? ' active' : '');
+    s.style.background = c;
+    s.title = c;
+    s.onclick = () => { state.selectedColor = c; renderColorPicker(); };
+    row.appendChild(s);
+  });
+}
+
+function renderDaysCheck() {
+  const wrap = document.getElementById('daysCheck');
+  wrap.innerHTML = '';
+  DAY_NAMES.forEach((d, i) => {
+    const label = document.createElement('label');
+    label.className = 'day-cb-label';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = state.selectedDays.includes(i);
+    cb.onchange = () => {
+      if (cb.checked) { if (!state.selectedDays.includes(i)) state.selectedDays.push(i); }
+      else { state.selectedDays = state.selectedDays.filter(x => x !== i); }
+    };
+    label.appendChild(cb);
+    label.append(' ' + d);
+    wrap.appendChild(label);
+  });
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').style.display = 'none';
+  state.editingId = null;
+  rerender();
+}
+
+function saveModal() {
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { document.getElementById('fName').focus(); return; }
+  const obj = {
+    name,
+    cat:      document.getElementById('fCat').value.trim(),
+    notes:    document.getElementById('fNotes').value.trim(),
+    priority: document.getElementById('fPriority').value,
+    color:    state.selectedColor,
+    days:     [...state.selectedDays]
+  };
+  if (state.editingId) {
+    const idx = state.tasks.findIndex(x => x.id === state.editingId);
+    if (idx >= 0) state.tasks[idx] = { ...state.tasks[idx], ...obj };
+    showToast('Task updated ✓');
+  } else {
+    obj.id = Date.now();
+    state.tasks.push(obj);
+    showToast('Task added ✓');
+  }
+  saveToStorage();
+  closeModal();
+}
+
+function deleteModal() {
+  if (!state.editingId) return;
+  const name = state.tasks.find(x => x.id === state.editingId)?.name || 'Task';
+  state.tasks = state.tasks.filter(x => x.id !== state.editingId);
+  // remove completions for deleted task
+  Object.keys(state.completions).forEach(k => {
+    if (k.endsWith('-' + state.editingId)) delete state.completions[k];
+  });
+  saveToStorage();
+  showToast(`"${name}" deleted`);
+  closeModal();
+}
+
+// ── Export / Import ────────────────────────────────────────────────────────
+function exportData() {
+  const data = { tasks: state.tasks, completions: state.completions, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `routine-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Data exported ✓');
+}
+
+function importData(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.tasks) state.tasks = data.tasks;
+      if (data.completions) state.completions = data.completions;
+      saveToStorage();
+      rerender();
+      showToast('Data imported ✓');
+    } catch(err) { showToast('Import failed — invalid file'); }
+  };
+  reader.readAsText(file);
+}
+
+// ── Utility ────────────────────────────────────────────────────────────────
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Main render ────────────────────────────────────────────────────────────
+function rerender() {
+  renderStats();
+  renderCatFilters();
+  renderTaskList();
+  renderCalendar();
+  renderSelectedDay();
+}
+
+// ── Events ─────────────────────────────────────────────────────────────────
+document.getElementById('addTaskBtn').onclick = openAdd;
+document.getElementById('cancelModal').onclick = closeModal;
+document.getElementById('saveModal').onclick   = saveModal;
+document.getElementById('deleteModal').onclick = deleteModal;
+document.getElementById('modalOverlay').onclick = e => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('modalOverlay').style.display !== 'none') closeModal();
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && document.getElementById('modalOverlay').style.display !== 'none') saveModal();
+});
+
+document.getElementById('prevMonth').onclick = () => {
+  state.month--; if (state.month < 0) { state.month = 11; state.year--; }
+  state.selectedDay = null; rerender();
+};
+document.getElementById('nextMonth').onclick = () => {
+  state.month++; if (state.month > 11) { state.month = 0; state.year++; }
+  state.selectedDay = null; rerender();
+};
+
+document.getElementById('darkToggle').onclick = () => {
+  state.dark = !state.dark;
+  document.documentElement.setAttribute('data-theme', state.dark ? 'dark' : '');
+  document.getElementById('darkToggle').textContent = state.dark ? '☀ Light' : '☾ Dark';
+  saveToStorage();
+};
+
+document.getElementById('exportBtn').onclick = exportData;
+document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+document.getElementById('importFile').onchange = e => { importData(e.target.files[0]); e.target.value = ''; };
+
+// ── Boot ───────────────────────────────────────────────────────────────────
+loadFromStorage();
+if (state.dark) {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  document.getElementById('darkToggle').textContent = '☀ Light';
+}
+rerender();
+</script>
+</body>
+</html>
